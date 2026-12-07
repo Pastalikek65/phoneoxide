@@ -39,13 +39,13 @@ jobs:
           cargo package -p phoneoxide-core --no-verify
 
   msrv:
-    name: MSRV (Rust 1.82.0)
+    name: MSRV (Rust 1.88.0)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.82.0"
+          toolchain: "1.88.0"
       - uses: Swatinem/rust-cache@v2
       - run: cargo check -p phoneoxide-core --all-targets
       - run: cargo check -p phoneoxide-core --no-default-features --all-targets
@@ -65,8 +65,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: uv venv
-      - run: uv pip install maturin pytest phonenumbers psutil ruff hypothesis mypy
+      - run: uv pip install maturin pytest phonenumbers psutil ruff hypothesis
       - run: uv run --no-sync maturin develop --release
         env:
           PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
@@ -74,6 +73,7 @@ jobs:
       - name: Verify strict typing & .pyi stubs on Ubuntu Python 3.12
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: |
+          uv pip install mypy
           uv run --no-sync mypy --strict python/phoneoxide
           uv run --no-sync python -m mypy.stubtest --ignore-disjoint-bases phoneoxide._phoneoxide
           uv run --no-sync python -m mypy.stubtest --ignore-disjoint-bases phoneoxide

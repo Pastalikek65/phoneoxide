@@ -4,7 +4,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/phoneoxide.svg)](https://pypi.org/project/phoneoxide/)
 [![crates.io](https://img.shields.io/crates/v/phoneoxide-core.svg)](https://crates.io/crates/phoneoxide-core)
 [![Python 3.9–3.14](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab.svg)](pyproject.toml)
-[![Rust 1.82+](https://img.shields.io/badge/rust-1.82%2B-ea580c.svg)](Cargo.toml)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-ea580c.svg)](Cargo.toml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
 
 **Zero-ReDoS, low-memory phone number parser, validator, formatter, and matcher written in Rust — a drop-in accelerator for Python's [`phonenumbers`](https://github.com/daviddrysdale/python-phonenumbers).**
