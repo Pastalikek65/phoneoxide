@@ -1,0 +1,85 @@
+{
+  "env": {
+    "platform": "Windows 11 (AMD64)",
+    "cpu_count": 32,
+    "python_version": "3.12.10",
+    "phonenumbers_version": "9.0.45",
+    "phoneoxide_version": "0.1.0"
+  },
+  "lifecycle": {
+    "phonenumbers": {
+      "first_parse_ms": 2.01,
+      "fifty_countries_ms": 317.7,
+      "stress_ms": 6927.0,
+      "stress_count": 100000,
+      "rss_base_mb": 18.04,
+      "rss_import_delta_mb": 2.32,
+      "rss_first_parse_delta_mb": 2.34,
+      "rss_50_countries_delta_mb": 3.8,
+      "rss_stress_delta_mb": 1.98,
+      "rss_growth_after_50_to_stress_mb": -1.82,
+      "pyheap_import_kb": 1028.6,
+      "pyheap_50_countries_kb": 1687.1,
+      "pyheap_stress_kb": 1687.1,
+      "cold_import_ms": 60.86
+    },
+    "phoneoxide": {
+      "first_parse_ms": 0.073,
+      "fifty_countries_ms": 9.69,
+      "stress_ms": 1839.5,
+      "stress_count": 100000,
+      "rss_base_mb": 18.07,
+      "rss_import_delta_mb": 1.53,
+      "rss_first_parse_delta_mb": 1.73,
+      "rss_50_countries_delta_mb": 3.59,
+      "rss_stress_delta_mb": 3.32,
+      "rss_growth_after_50_to_stress_mb": -0.27,
+      "pyheap_import_kb": 572.4,
+      "pyheap_50_countries_kb": 577.4,
+      "pyheap_stress_kb": 577.4,
+      "cold_import_ms": 16.18
+    }
+  },
+  "throughput": {
+    "parse": {
+      "upstream_n": 20000,
+      "phoneoxide_n": 100000,
+      "upstream_1t_ops_s": 91071.5,
+      "phoneoxide_1t_ops_s": 2444431.9,
+      "speedup_1t": 26.8,
+      "phoneoxide_mt_ops_s": 5033117.9,
+      "speedup_mt": 55.3
+    },
+    "validate": {
+      "upstream_n": 20000,
+      "phoneoxide_n": 100000,
+      "upstream_1t_ops_s": 57269.1,
+      "phoneoxide_1t_ops_s": 681396.6,
+      "speedup_1t": 11.9,
+      "phoneoxide_mt_ops_s": 4445234.7,
+      "speedup_mt": 77.6
+    },
+    "format_e164": {
+      "upstream_n": 20000,
+      "phoneoxide_n": 100000,
+      "upstream_1t_ops_s": 89088.1,
+      "phoneoxide_1t_ops_s": 1393897.2,
+      "speedup_1t": 15.6,
+      "phoneoxide_mt_ops_s": 4043818.8,
+      "speedup_mt": 45.4
+    },
+    "matcher": {
+      "docs": 200,
+      "upstream_ms": 22.8,
+      "phoneoxide_ms": 1.89,
+      "upstream_docs_s": 8770.9,
+      "phoneoxide_docs_s": 105803.3,
+      "speedup": 12.1
+    },
+    "redos": {
+      "upstream_ms": 26.41,
+      "phoneoxide_ms": 5.0,
+      "speedup": 5.3
+    }
+  }
+}

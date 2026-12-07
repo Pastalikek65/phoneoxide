@@ -1,0 +1,60 @@
+[package]
+name = "phoneoxide-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/phoneoxide-core"
+readme = "../../README.md"
+description = "Zero-ReDoS, low-memory Rust phone number parser, validator, formatter, and matcher based on Google libphonenumber metadata."
+keywords = ["phonenumber", "libphonenumber", "telecom", "e164", "parser"]
+categories = ["parsing", "internationalization"]
+include = [
+    "src/**",
+    "data/**",
+    "build.rs",
+    "Cargo.toml",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE",
+]
+
+[lints]
+workspace = true
+
+[features]
+default = ["rayon"]
+rayon = ["dep:rayon"]
+
+[dependencies]
+rayon = { version = "1.10", optional = true }
+regex-automata = { version = "0.4", default-features = false, features = [
+    "std",
+    "syntax",
+    "meta",
+    "hybrid",
+    "nfa-pikevm",
+    "dfa-onepass",
+    "perf-inline",
+    "perf-literal",
+    "unicode-perl",
+    "unicode-case",
+    "unicode-gencat",
+    "unicode-script",
+    "unicode-word-boundary",
+] }
+thiserror = "2.0"
+
+[build-dependencies]
+quick-xml = "0.37"
+
+[dev-dependencies]
+criterion = "0.5"
+proptest = "1.6"
+
+[[bench]]
+name = "parse_bench"
+harness = false

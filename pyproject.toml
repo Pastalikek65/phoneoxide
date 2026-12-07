@@ -1,0 +1,74 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "phoneoxide"
+version = "0.1.0"
+description = "Zero-ReDoS, low-memory phone number parser, validator, formatter, and matcher written in Rust — a drop-in accelerator for Python's phonenumbers."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT OR Apache-2.0" }
+authors = [
+    { name = "Pastalikek65", email = "Pastalikek65@users.noreply.github.com" },
+]
+keywords = ["phonenumber", "phonenumbers", "libphonenumber", "telecom", "e164", "rust", "parser"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Communications :: Telephony",
+    "Topic :: Text Processing",
+]
+
+[project.urls]
+Homepage = "https://github.com/Pastalikek65/phoneoxide"
+Repository = "https://github.com/Pastalikek65/phoneoxide"
+Documentation = "https://github.com/Pastalikek65/phoneoxide/tree/main/docs"
+Changelog = "https://github.com/Pastalikek65/phoneoxide/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Pastalikek65/phoneoxide/issues"
+
+[project.optional-dependencies]
+dev = [
+    "maturin>=1.7",
+    "pytest>=8.0",
+    "phonenumbers>=9.0",
+    "psutil>=6.0",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "hypothesis>=6.100",
+]
+
+[tool.maturin]
+manifest-path = "crates/phoneoxide-py/Cargo.toml"
+python-source = "python"
+module-name = "phoneoxide._phoneoxide"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true

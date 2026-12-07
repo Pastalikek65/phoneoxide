@@ -1,0 +1,160 @@
+name: Release Wheels & Crates
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build-wheels:
+    name: Build Wheels (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64
+            manylinux: auto
+          - os: ubuntu-latest
+            target: x86_64
+            manylinux: musllinux_1_2
+          - os: ubuntu-latest
+            target: aarch64
+            manylinux: auto
+          - os: macos-latest
+            target: x86_64
+          - os: macos-latest
+            target: aarch64
+          - os: windows-latest
+            target: x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        env:
+          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
+        with:
+          command: build
+          args: --release --out dist
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+      - name: Smoke test native abi3 wheel on Windows x64
+        if: matrix.os == 'windows-latest'
+        run: |
+          python -c "import glob, subprocess, sys; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--force-reinstall', *glob.glob('dist/*.whl')])"
+          python -c "import phoneoxide as ox; n = ox.parse('+1 650-253-0000'); assert ox.is_valid_number(n) and ox.format_number(n, ox.PhoneNumberFormat.E164) == '+16502530000'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux || 'native' }}
+          path: dist
+
+  build-sdist:
+    name: Build Source Distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist
+
+  smoke-test-abi3:
+    name: Smoke Test Wheels (${{ matrix.os }}, Python ${{ matrix.python }})
+    needs: [build-wheels]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
+            artifact: wheels-ubuntu-latest-x86_64-auto
+          - os: ubuntu-latest
+            python: "3.13"
+            artifact: wheels-ubuntu-latest-x86_64-auto
+          - os: ubuntu-latest
+            python: "3.14"
+            artifact: wheels-ubuntu-latest-x86_64-auto
+          - os: macos-latest
+            python: "3.12"
+            artifact: wheels-macos-latest-aarch64-native
+          - os: windows-latest
+            python: "3.9"
+            artifact: wheels-windows-latest-x64-native
+          - os: windows-latest
+            python: "3.13"
+            artifact: wheels-windows-latest-x64-native
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist
+      - name: Install wheel and run isolated smoke test
+        run: |
+          python -c "import glob, subprocess, sys; subprocess.check_call([sys.executable, '-m', 'pip', 'install', *glob.glob('dist/*.whl')])"
+          python -c "import phoneoxide as ox; n = ox.parse('+90 532 123 45 67'); assert ox.is_valid_number(n) and ox.format_number(n, ox.PhoneNumberFormat.E164) == '+905321234567'; ms = list(ox.PhoneNumberMatcher('Call +1 650-253-0000 now', 'US')); assert len(ms) == 1 and ms[0].start == 5; f = ox.AsYouTypeFormatter('US'); out = [f.input_digit(c) for c in '6502530000'][-1]; assert out == '(650) 253-0000'; assert ox.format_batch(['+1 650-253-0000', None], ox.PhoneNumberFormat.E164) == ['+16502530000', None]"
+
+  publish-github-release:
+    name: Create GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-wheels, build-sdist, smoke-test-abi3]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          merge-multiple: true
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+
+  publish-pypi:
+    name: Publish to PyPI
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-wheels, build-sdist, smoke-test-abi3]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/phoneoxide
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          merge-multiple: true
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-crates:
+    name: Publish phoneoxide-core to crates.io
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-wheels, smoke-test-abi3]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Publish phoneoxide-core (if CARGO_REGISTRY_TOKEN is set)
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [ -n "$CARGO_REGISTRY_TOKEN" ]; then
+            cargo publish -p phoneoxide-core --token "$CARGO_REGISTRY_TOKEN"
+          else
+            echo "CARGO_REGISTRY_TOKEN not set; skipping crates.io publish."
+          fi

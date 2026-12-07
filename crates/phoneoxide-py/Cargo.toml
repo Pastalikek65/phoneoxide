@@ -1,0 +1,23 @@
+[package]
+name = "phoneoxide-py"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+description = "PyO3 (abi3-py39) Python bindings for phoneoxide-core."
+
+[lints]
+workspace = true
+
+[lib]
+name = "_phoneoxide"
+crate-type = ["cdylib"]
+
+[dependencies]
+phoneoxide-core = { path = "../phoneoxide-core" }
+pyo3 = { version = "0.24", features = ["abi3-py39"] }
+rayon = "1.10"

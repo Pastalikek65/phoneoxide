@@ -1,0 +1,18 @@
+THIRD-PARTY NOTICES AND ATTRIBUTION
+
+phoneoxide embeds and compiles telecommunications metadata derived from:
+
+1. Google libphonenumber (PhoneNumberMetadata.xml, PhoneNumberAlternateFormats.xml)
+   Version: v9.0.45
+   Copyright (C) The Libphonenumber Authors / Google LLC. All rights reserved.
+   Licensed under the Apache License, Version 2.0:
+   https://github.com/google/libphonenumber/blob/master/LICENSE
+
+2. Python API semantics and differential test parity reference:
+   daviddrysdale/python-phonenumbers
+   Copyright (C) David Drysdale and contributors.
+   Licensed under the Apache License, Version 2.0:
+   https://github.com/daviddrysdale/python-phonenumbers/blob/dev/LICENSE
+
+See LICENSE-APACHE in this repository for the full text of the Apache License 2.0.
+phoneoxide itself is dual-licensed under MIT OR Apache-2.0.
