@@ -1,8 +1,7 @@
 # phoneoxide
 
 [![CI](https://github.com/Pastalikek65/phoneoxide/actions/workflows/ci.yml/badge.svg)](https://github.com/Pastalikek65/phoneoxide/actions/workflows/ci.yml)
-[![PyPI version](https://img.shields.io/pypi/v/phoneoxide.svg)](https://pypi.org/project/phoneoxide/)
-[![crates.io](https://img.shields.io/crates/v/phoneoxide-core.svg)](https://crates.io/crates/phoneoxide-core)
+[![GitHub release](https://img.shields.io/github/v/release/Pastalikek65/phoneoxide?label=release)](https://github.com/Pastalikek65/phoneoxide/releases)
 [![Python 3.9–3.14](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab.svg)](pyproject.toml)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-ea580c.svg)](Cargo.toml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
@@ -10,8 +9,13 @@
 **Zero-ReDoS, low-memory phone number parser, validator, formatter, and matcher written in Rust — a drop-in accelerator for Python's [`phonenumbers`](https://github.com/daviddrysdale/python-phonenumbers).**
 
 ```bash
-pip install phoneoxide        # Python (pre-built cp39-abi3 wheels: Linux, macOS, Windows)
-cargo add phoneoxide-core     # Pure Rust crate (zero Python dependencies)
+# Python — build & install from source with maturin (requires Rust 1.88+)
+git clone https://github.com/Pastalikek65/phoneoxide.git
+cd phoneoxide
+pip install maturin && maturin develop --release
+
+# Pure Rust crate directly from GitHub (zero Python dependencies)
+cargo add --git https://github.com/Pastalikek65/phoneoxide phoneoxide-core
 ```
 
 `phoneoxide` compiles Google's `libphonenumber` (`v9.0.45`) XML metadata directly into flat `.rodata` static tables at build time and executes all pattern matching over linear-time finite automata (`regex-automata` with `nfa-backtrack` excluded at the Cargo feature level), exposed to Python via **PyO3 (`abi3-py39`) + maturin** with `#![forbid(unsafe_code)]`.
